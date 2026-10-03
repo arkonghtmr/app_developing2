@@ -1,0 +1,10 @@
+/.gradle/
+/build/
+/app/build/
+/data/build/
+/domain/build/
+/local.properties
+/.idea/
+*.iml
+.DS_Store
+/captures/

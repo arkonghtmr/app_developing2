@@ -1,0 +1,137 @@
+<mxfile host="app.diagrams.net" version="24.7.0">
+  <diagram id="cinesense-uc" name="CineSense Use Case">
+    <mxGraphModel dx="1440" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="sys" value="CineSense" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=40;html=1;rounded=0;strokeColor=#333333;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="260" y="30" width="1220" height="900" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pkg-account" value="Аккаунт" style="swimlane;startSize=28;fontStyle=1;rounded=1;arcSize=8;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="sys">
+          <mxGeometry x="30" y="50" width="280" height="310" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-login" value="Войти (Firebase Auth)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pkg-account">
+          <mxGeometry x="45" y="45" width="190" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-register" value="Зарегистрироваться" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pkg-account">
+          <mxGeometry x="45" y="110" width="190" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-profile" value="Просмотреть профиль" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pkg-account">
+          <mxGeometry x="45" y="175" width="190" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-logout" value="Выйти" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pkg-account">
+          <mxGeometry x="45" y="240" width="190" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pkg-catalog" value="Каталог сериалов" style="swimlane;startSize=28;fontStyle=1;rounded=1;arcSize=8;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="sys">
+          <mxGeometry x="350" y="50" width="420" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-list" value="Просмотреть каталог сериалов" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="pkg-catalog">
+          <mxGeometry x="100" y="45" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-search" value="Искать и фильтровать сериалы" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="pkg-catalog">
+          <mxGeometry x="100" y="120" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-details" value="Просмотреть карточку сериала" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="pkg-catalog">
+          <mxGeometry x="100" y="195" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-api" value="Получить JSON с TVMaze API" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="pkg-catalog">
+          <mxGeometry x="100" y="295" width="220" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pkg-watchlist" value="Личная коллекция (Room)" style="swimlane;startSize=28;fontStyle=1;rounded=1;arcSize=8;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="sys">
+          <mxGeometry x="810" y="50" width="370" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-add-wl" value="Добавить в коллекцию (Буду смотреть / Просмотрено)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="pkg-watchlist">
+          <mxGeometry x="65" y="50" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-view-wl" value="Просмотреть коллекцию" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="pkg-watchlist">
+          <mxGeometry x="75" y="155" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-remove-wl" value="Удалить из коллекции" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="pkg-watchlist">
+          <mxGeometry x="75" y="245" width="220" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pkg-ml" value="AI-анализ отзывов (TensorFlow Lite)" style="swimlane;startSize=28;fontStyle=1;rounded=1;arcSize=8;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="sys">
+          <mxGeometry x="350" y="470" width="470" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-analyze" value="Оценить тональность отзыва (TFLite)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pkg-ml">
+          <mxGeometry x="115" y="55" width="240" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-input-text" value="Ввести текст отзыва" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pkg-ml">
+          <mxGeometry x="125" y="155" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-save-review" value="Сохранить рецензию с AI-оценкой в БД" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pkg-ml">
+          <mxGeometry x="105" y="245" width="260" height="65" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="actor-guest" value="Гость" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="30" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor-user" value="Авторизованный&#xa;пользователь" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="80" y="560" width="30" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="gen" value="" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="actor-user" target="actor-guest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="a-g-login" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-login">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-g-reg" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-register">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-g-list" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-list">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-g-search" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-search">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-g-details" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-details">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-g-analyze" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-guest" target="uc-analyze">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="a-u-profile" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-profile">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-u-logout" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-logout">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-u-add-wl" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-add-wl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-u-view-wl" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-view-wl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-u-remove-wl" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-remove-wl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-u-save-rev" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="actor-user" target="uc-save-review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="inc-list-api" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;" edge="1" parent="pkg-catalog" source="uc-list" target="uc-api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="inc-details-api" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;" edge="1" parent="pkg-catalog" source="uc-details" target="uc-api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-search-list" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;" edge="1" parent="pkg-catalog" source="uc-search" target="uc-list">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="inc-analyze-input" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;" edge="1" parent="pkg-ml" source="uc-analyze" target="uc-input-text">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-save-analyze" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;" edge="1" parent="pkg-ml" source="uc-save-review" target="uc-analyze">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
