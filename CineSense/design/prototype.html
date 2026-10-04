@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>CineSense — Прототип экранов (ПЗ №2)</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 28px; background: #ECEFF6; color: #1A1C29; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .subtitle { color: #5C6078; margin-bottom: 24px; font-size: 14px; }
+  .board { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .phone { width: 300px; background: #F5F6FA; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 32px rgba(26,28,41,0.14); border: 6px solid #1E2030; display: flex; flex-direction: column; min-height: 580px; }
+  .topbar { background: #3949AB; color: #fff; padding: 18px 16px 14px; font-weight: 600; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  .body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { background: #E8EAF6; color: #283593; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; }
+  .chip.active { background: #3949AB; color: #fff; }
+  .card { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; gap: 10px; }
+  .poster { width: 54px; height: 76px; border-radius: 8px; background: linear-gradient(135deg,#3949AB,#1E2030); flex-shrink: 0; color: #FFB300; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+  .meta { flex: 1; }
+  .title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .sub { font-size: 11px; color: #5C6078; margin-bottom: 4px; }
+  .rating { display: inline-block; background: #FFF8E1; color: #E65100; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 8px; }
+  .btn { background: #3949AB; color: #fff; text-align: center; padding: 10px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .btn.outline { background: transparent; color: #3949AB; border: 1.5px solid #3949AB; }
+  .input { background: #fff; border: 1px solid #C5CAE9; border-radius: 10px; padding: 10px; font-size: 12px; color: #5C6078; }
+  .badge-pos { background: #E8F5E9; color: #2E7D32; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .badge-neg { background: #FFEBEE; color: #C62828; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .nav { background: #fff; border-top: 1px solid #E0E3EE; display: flex; justify-content: space-around; padding: 10px 4px; font-size: 10px; color: #5C6078; }
+  .nav .sel { color: #3949AB; font-weight: 700; }
+  .caption { text-align: center; font-size: 12px; color: #5C6078; margin-top: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>CineSense — Прототип мобильного приложения</h1>
+  <div class="subtitle">Каталог сериалов (TVMaze API) · Личная коллекция (Room) · Авторизация (Firebase Auth) · AI-анализ отзывов (TensorFlow Lite)</div>
+
+  <div class="board">
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>☰ CineSense</span><span>⊞ ⚙</span></div>
+        <div class="body">
+          <div class="input">🔍 Поиск сериала...</div>
+          <div class="chip-row"><span class="chip active">Все</span><span class="chip">Drama</span><span class="chip">Sci-Fi</span><span class="chip">★ 8.0+</span></div>
+          <div class="card">
+            <div class="poster">BB</div>
+            <div class="meta">
+              <div class="title">Breaking Bad</div>
+              <div class="sub">2008 · AMC · Drama, Crime</div>
+              <span class="rating">★ 9.2</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="poster">ST</div>
+            <div class="meta">
+              <div class="title">Stranger Things</div>
+              <div class="sub">2016 · Netflix · Sci-Fi, Horror</div>
+              <span class="rating">★ 8.5</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="poster">DK</div>
+            <div class="meta">
+              <div class="title">Dark</div>
+              <div class="sub">2017 · Netflix · Mystery</div>
+              <span class="rating">★ 8.4</span>
+            </div>
+          </div>
+        </div>
+        <div class="nav"><span class="sel">Каталог</span><span>Коллекция</span><span>AI-анализ</span><span>Профиль</span></div>
+      </div>
+      <div class="caption">1. Каталог сериалов</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>← Breaking Bad</span><span>★ 9.2</span></div>
+        <div class="body">
+          <div style="height:120px;border-radius:14px;background:linear-gradient(135deg,#283593,#1A1C29);color:#FFB300;display:flex;align-items:center;justify-content:center;font-weight:700;">Постер сериала (Picasso)</div>
+          <div class="chip-row"><span class="chip">Drama</span><span class="chip">Crime</span><span class="chip">AMC · 2008</span></div>
+          <div style="font-size:12px;color:#3C4058;line-height:1.4;">A high school chemistry teacher turns to manufacturing methamphetamine to secure his family's future.</div>
+          <div class="btn">+ Буду смотреть</div>
+          <div class="btn outline">✓ Отметить просмотренным</div>
+          <div style="font-weight:700;font-size:13px;margin-top:4px;">Мои рецензии (Room + TFLite)</div>
+          <div class="badge-pos">😊 Positive 94% — "Masterpiece from start to finish!"</div>
+        </div>
+      </div>
+      <div class="caption">2. Карточка сериала</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>☰ Коллекция</span><span>Room</span></div>
+        <div class="body">
+          <div class="chip-row"><span class="chip active">Все (2)</span><span class="chip">Буду смотреть</span><span class="chip">Просмотрено</span></div>
+          <div class="card">
+            <div class="poster">BB</div>
+            <div class="meta">
+              <div class="title">Breaking Bad</div>
+              <div class="sub">Статус: Просмотрено</div>
+              <span class="rating">★ 9.2</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="poster">SV</div>
+            <div class="meta">
+              <div class="title">Severance</div>
+              <div class="sub">Статус: Буду смотреть</div>
+              <span class="rating">★ 8.4</span>
+            </div>
+          </div>
+        </div>
+        <div class="nav"><span>Каталог</span><span class="sel">Коллекция</span><span>AI-анализ</span><span>Профиль</span></div>
+      </div>
+      <div class="caption">3. Коллекция (Пользователь)</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>☰ AI-анализ</span><span>TFLite</span></div>
+        <div class="body">
+          <div style="font-size:12px;color:#5C6078;">Модель: text_classification_v2.tflite (IMDB)</div>
+          <div class="input" style="min-height:84px;">Amazing cinematography and brilliant acting. Every episode kept me hooked!</div>
+          <div class="chip-row"><span class="chip">Пример +</span><span class="chip">Пример −</span></div>
+          <div class="btn">Оценить тональность</div>
+          <div class="badge-pos">Positive · 92% уверенность</div>
+          <div class="badge-neg">Negative · 8%</div>
+          <div class="btn outline">Сохранить рецензию (Пользователь)</div>
+        </div>
+        <div class="nav"><span>Каталог</span><span>Коллекция</span><span class="sel">AI-анализ</span><span>Профиль</span></div>
+      </div>
+      <div class="caption">4. AI-анализ отзывов</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>☰ Профиль</span><span>Auth</span></div>
+        <div class="body">
+          <div style="font-weight:700;font-size:16px;">Вход / Регистрация</div>
+          <div style="font-size:12px;color:#5C6078;">Firebase Authentication (Email/Password)</div>
+          <div class="input">Логин или email</div>
+          <div class="input">Пароль (от 6 символов)</div>
+          <div class="btn">Войти</div>
+          <div class="btn outline">Зарегистрироваться</div>
+          <div class="card" style="margin-top:8px;flex-direction:column;">
+            <div class="title">После входа:</div>
+            <div class="sub">• Личная коллекция в Room<br>• Сохранение рецензий с AI-оценкой<br>• Статистика профиля</div>
+          </div>
+        </div>
+        <div class="nav"><span>Каталог</span><span>Коллекция</span><span>AI-анализ</span><span class="sel">Профиль</span></div>
+      </div>
+      <div class="caption">5. Авторизация и Профиль</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CineSense</string>
+    <string name="title_auth">Авторизация</string>
+    <string name="auth_subtitle">Firebase Auth: войдите или создайте аккаунт для доступа к коллекции и рецензиям</string>
+    <string name="hint_login">Логин или email</string>
+    <string name="hint_password">Пароль (от 6 символов)</string>
+    <string name="btn_login">Войти</string>
+    <string name="btn_register">Зарегистрироваться</string>
     <string name="session_guest">Режим: Гость</string>
     <string name="session_user">Режим: Пользователь (%1$s)</string>
-    <string name="btn_login_test">Войти (student)</string>
+    <string name="btn_login_test">Авторизация</string>
     <string name="btn_logout">Выйти</string>
     <string name="btn_load_catalog">Показать каталог</string>
     <string name="btn_add_watchlist">В коллекцию (1-й сериал)</string>
