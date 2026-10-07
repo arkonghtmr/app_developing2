@@ -5,21 +5,15 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
+
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-import ru.mirea.fedorov.cinesense.CineSenseApp;
 import ru.mirea.fedorov.cinesense.R;
-import ru.mirea.fedorov.cinesense.domain.models.AuthOutcome;
-import ru.mirea.fedorov.cinesense.domain.repository.UserRepository;
-import ru.mirea.fedorov.cinesense.domain.usecases.LoginUserUseCase;
-import ru.mirea.fedorov.cinesense.domain.usecases.RegisterUserUseCase;
 
 public class LoginActivity extends BaseActivity {
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private AuthViewModel authViewModel;
     private TextInputEditText editTextLogin;
     private TextInputEditText editTextPassword;
     private ProgressBar progressBar;
@@ -32,9 +26,10 @@ public class LoginActivity extends BaseActivity {
         setContentView(R.layout.activity_login);
         setupChrome(true);
 
-        UserRepository userRepository = ((CineSenseApp) getApplication()).getUserRepository();
-        LoginUserUseCase loginUseCase = new LoginUserUseCase(userRepository);
-        RegisterUserUseCase registerUseCase = new RegisterUserUseCase(userRepository);
+        authViewModel = new ViewModelProvider(
+                this,
+                new CineSenseViewModelFactory(getApplication())
+        ).get(AuthViewModel.class);
 
         editTextLogin = findViewById(R.id.editTextLogin);
         editTextPassword = findViewById(R.id.editTextPassword);
@@ -42,47 +37,38 @@ public class LoginActivity extends BaseActivity {
         buttonLogin = findViewById(R.id.buttonLogin);
         buttonRegister = findViewById(R.id.buttonRegister);
 
-        buttonLogin.setOnClickListener(v -> performAuth(true, loginUseCase, registerUseCase));
-        buttonRegister.setOnClickListener(v -> performAuth(false, loginUseCase, registerUseCase));
-    }
-
-    private void performAuth(
-            boolean isLogin,
-            LoginUserUseCase loginUseCase,
-            RegisterUserUseCase registerUseCase
-    ) {
-        String login = editTextLogin.getText() == null ? "" : editTextLogin.getText().toString();
-        String password = editTextPassword.getText() == null ? "" : editTextPassword.getText().toString();
-        setLoading(true);
-        executor.execute(() -> {
-            AuthOutcome outcome = isLogin
-                    ? loginUseCase.execute(login, password)
-                    : registerUseCase.execute(login, password);
-            runOnUiThread(() -> {
-                setLoading(false);
-                if (outcome.isSuccess()) {
-                    Toast.makeText(
-                            this,
-                            "Добро пожаловать, " + outcome.getUser().getLogin(),
-                            Toast.LENGTH_SHORT
-                    ).show();
-                    finish();
-                } else {
-                    Toast.makeText(this, outcome.getErrorMessage(), Toast.LENGTH_LONG).show();
-                }
-            });
+        authViewModel.getLoading().observe(this, loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
+            buttonLogin.setEnabled(!busy);
+            buttonRegister.setEnabled(!busy);
         });
-    }
 
-    private void setLoading(boolean loading) {
-        progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-        buttonLogin.setEnabled(!loading);
-        buttonRegister.setEnabled(!loading);
-    }
+        authViewModel.getAuthOutcome().observe(this, outcome -> {
+            if (outcome == null) {
+                return;
+            }
+            authViewModel.consumeAuthOutcome();
+            if (outcome.isSuccess()) {
+                Toast.makeText(
+                        this,
+                        "Добро пожаловать, " + outcome.getUser().getLogin(),
+                        Toast.LENGTH_SHORT
+                ).show();
+                finish();
+            } else {
+                Toast.makeText(this, outcome.getErrorMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
 
-    @Override
-    protected void onDestroy() {
-        executor.shutdownNow();
-        super.onDestroy();
+        buttonLogin.setOnClickListener(v -> authViewModel.login(
+                editTextLogin.getText() == null ? "" : editTextLogin.getText().toString(),
+                editTextPassword.getText() == null ? "" : editTextPassword.getText().toString()
+        ));
+
+        buttonRegister.setOnClickListener(v -> authViewModel.register(
+                editTextLogin.getText() == null ? "" : editTextLogin.getText().toString(),
+                editTextPassword.getText() == null ? "" : editTextPassword.getText().toString()
+        ));
     }
 }
