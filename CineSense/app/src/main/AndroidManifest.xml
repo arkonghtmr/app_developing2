@@ -23,6 +23,10 @@
             android:name=".presentation.LoginActivity"
             android:parentActivityName=".presentation.MainActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".presentation.ShowDetailsActivity"
+            android:parentActivityName=".presentation.MainActivity"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

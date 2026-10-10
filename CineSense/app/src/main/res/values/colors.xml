@@ -4,11 +4,15 @@
     <color name="primary">#3949AB</color>
     <color name="primary_dark">#283593</color>
     <color name="accent">#FFB300</color>
+    <color name="rating_bg">#FFF8E1</color>
+    <color name="rating_text">#E65100</color>
     <color name="background">#F5F6FA</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_variant">#E8EAF6</color>
     <color name="text_primary">#1A1C29</color>
     <color name="text_secondary">#5C6078</color>
     <color name="positive">#2E7D32</color>
+    <color name="positive_bg">#E8F5E9</color>
     <color name="negative">#C62828</color>
+    <color name="negative_bg">#FFEBEE</color>
 </resources>
