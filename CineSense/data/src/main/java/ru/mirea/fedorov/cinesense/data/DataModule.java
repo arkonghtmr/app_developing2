@@ -3,7 +3,7 @@ package ru.mirea.fedorov.cinesense.data;
 import android.content.Context;
 
 import ru.mirea.fedorov.cinesense.data.firebase.FirebaseAuthDataSource;
-import ru.mirea.fedorov.cinesense.data.remote.MockNetworkApi;
+import ru.mirea.fedorov.cinesense.data.remote.TvMazeNetworkApi;
 import ru.mirea.fedorov.cinesense.data.repository.ReviewRepositoryImpl;
 import ru.mirea.fedorov.cinesense.data.repository.SentimentRepositoryImpl;
 import ru.mirea.fedorov.cinesense.data.repository.ShowRepositoryImpl;
@@ -31,7 +31,7 @@ public final class DataModule {
     }
 
     public static ShowRepository createShowRepository() {
-        return new ShowRepositoryImpl(new MockNetworkApi());
+        return new ShowRepositoryImpl(new TvMazeNetworkApi());
     }
 
     public static WatchlistRepository createWatchlistRepository(Context context) {

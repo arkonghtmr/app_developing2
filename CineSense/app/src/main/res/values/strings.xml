@@ -28,4 +28,7 @@
     <string name="btn_save_review">Сохранить рецензию</string>
     <string name="guest_watchlist_denied">Войдите в аккаунт для доступа к коллекции и рецензиям</string>
     <string name="empty_review_warning">Введите текст отзыва</string>
+    <string name="hint_search_shows">Поиск сериала (TVMaze)...</string>
+    <string name="btn_search">Найти</string>
+    <string name="offline_banner">Нет ответа от TVMaze — показана офлайн-заглушка. Нажмите для повтора</string>
 </resources>

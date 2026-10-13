@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.squareup.picasso.Picasso;
 
 import java.util.List;
 import java.util.Locale;
@@ -102,7 +103,17 @@ public class ShowDetailsActivity extends BaseActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(show.getTitle());
         }
-        imageViewPoster.setImageResource(R.drawable.ic_show_placeholder);
+        if (show.getImageUrl() != null && !show.getImageUrl().isEmpty()) {
+            Picasso.get()
+                    .load(show.getImageUrl())
+                    .fit()
+                    .centerCrop()
+                    .placeholder(R.drawable.ic_show_placeholder)
+                    .error(R.drawable.ic_show_error)
+                    .into(imageViewPoster);
+        } else {
+            imageViewPoster.setImageResource(R.drawable.ic_show_placeholder);
+        }
         textViewTitle.setText(show.getTitle());
         textViewRating.setText(String.format(Locale.US, "★ %.1f", show.getRating()));
 

@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -28,6 +30,8 @@ public class MainActivity extends BaseActivity {
     private ShowAdapter adapter;
     private TextView textViewSession;
     private TextView textViewEmpty;
+    private TextView textViewOfflineBanner;
+    private EditText editTextSearch;
     private ProgressBar progressBar;
     private MaterialButton buttonAuthAction;
 
@@ -44,6 +48,8 @@ public class MainActivity extends BaseActivity {
         recyclerView = findViewById(R.id.recyclerViewShows);
         textViewSession = findViewById(R.id.textViewSession);
         textViewEmpty = findViewById(R.id.textViewEmptyCatalog);
+        textViewOfflineBanner = findViewById(R.id.textViewOfflineBanner);
+        editTextSearch = findViewById(R.id.editTextSearch);
         progressBar = findViewById(R.id.progressBarCatalog);
         buttonAuthAction = findViewById(R.id.buttonAuthAction);
 
@@ -66,6 +72,10 @@ public class MainActivity extends BaseActivity {
                 progressBar.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE)
         );
 
+        catalogViewModel.getOfflineMode().observe(this, offline ->
+                textViewOfflineBanner.setVisibility(Boolean.TRUE.equals(offline) ? View.VISIBLE : View.GONE)
+        );
+
         catalogViewModel.getLayoutMode().observe(this, this::applyLayoutManager);
 
         authViewModel.getCurrentUser().observe(this, user -> renderSession());
@@ -79,6 +89,20 @@ public class MainActivity extends BaseActivity {
                 catalogViewModel.refreshWatchlist();
             }
         });
+
+        findViewById(R.id.buttonSearch).setOnClickListener(v ->
+                catalogViewModel.search(editTextSearch.getText().toString())
+        );
+
+        editTextSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                catalogViewModel.search(editTextSearch.getText().toString());
+                return true;
+            }
+            return false;
+        });
+
+        textViewOfflineBanner.setOnClickListener(v -> catalogViewModel.loadCatalog());
     }
 
     @Override

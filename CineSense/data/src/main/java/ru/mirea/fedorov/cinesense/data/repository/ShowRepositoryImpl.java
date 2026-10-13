@@ -27,12 +27,13 @@ public class ShowRepositoryImpl implements ShowRepository {
 
     @Override
     public synchronized List<Show> getShows() {
-        if (!cache.isEmpty()) {
+        if (!cache.isEmpty() && !offlineFallback) {
             return new ArrayList<>(cache);
         }
         try {
             List<Show> loaded = ShowMapper.toDomainList(primaryApi.fetchShows());
             if (!loaded.isEmpty()) {
+                cache.clear();
                 cache.addAll(loaded);
                 offlineFallback = primaryApi instanceof MockNetworkApi;
                 return new ArrayList<>(cache);
@@ -42,10 +43,12 @@ public class ShowRepositoryImpl implements ShowRepository {
         }
 
         offlineFallback = true;
-        try {
-            cache.addAll(ShowMapper.toDomainList(mockApi.fetchShows()));
-        } catch (Exception mockError) {
-            Log.e(TAG, "Mock API error", mockError);
+        if (cache.isEmpty()) {
+            try {
+                cache.addAll(ShowMapper.toDomainList(mockApi.fetchShows()));
+            } catch (Exception mockError) {
+                Log.e(TAG, "Mock API error", mockError);
+            }
         }
         return new ArrayList<>(cache);
     }

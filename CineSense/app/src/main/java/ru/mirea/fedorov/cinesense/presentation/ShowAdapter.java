@@ -10,6 +10,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.squareup.picasso.Picasso;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -91,7 +93,17 @@ public class ShowAdapter extends RecyclerView.Adapter<ShowAdapter.ShowViewHolder
                 textViewRating.setVisibility(View.GONE);
             }
 
-            imageViewPoster.setImageResource(R.drawable.ic_show_placeholder);
+            if (show.getImageUrl() != null && !show.getImageUrl().isEmpty()) {
+                Picasso.get()
+                        .load(show.getImageUrl())
+                        .fit()
+                        .centerCrop()
+                        .placeholder(R.drawable.ic_show_placeholder)
+                        .error(R.drawable.ic_show_error)
+                        .into(imageViewPoster);
+            } else {
+                imageViewPoster.setImageResource(R.drawable.ic_show_placeholder);
+            }
 
             WatchStatus status = state.getWatchStatus();
             if (status == null) {
