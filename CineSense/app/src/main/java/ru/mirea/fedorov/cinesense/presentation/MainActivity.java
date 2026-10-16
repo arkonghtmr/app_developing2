@@ -1,39 +1,30 @@
 package ru.mirea.fedorov.cinesense.presentation;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import ru.mirea.fedorov.cinesense.R;
-import ru.mirea.fedorov.cinesense.domain.models.User;
 
-public class MainActivity extends BaseActivity {
+public class MainActivity extends BaseActivity implements ShowNavigator {
+    private static final String TAG_CATALOG = "tab_catalog";
+    private static final String TAG_WATCHLIST = "tab_watchlist";
+    private static final String TAG_SENTIMENT = "tab_sentiment";
+    private static final String TAG_PROFILE = "tab_profile";
+    private static final String TAG_DETAILS = "show_details";
+    private static final String KEY_ACTIVE_TAB = "active_tab_id";
+
     private CatalogViewModel catalogViewModel;
-    private AuthViewModel authViewModel;
-    private RecyclerView recyclerView;
-    private ShowAdapter adapter;
-    private TextView textViewSession;
-    private TextView textViewEmpty;
-    private TextView textViewOfflineBanner;
-    private EditText editTextSearch;
-    private ProgressBar progressBar;
-    private MaterialButton buttonAuthAction;
+    private BottomNavigationView bottomNavigation;
+    private int activeTabId = R.id.nav_catalog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,81 +32,68 @@ public class MainActivity extends BaseActivity {
         setContentView(R.layout.activity_main);
         setupChrome(false);
 
-        CineSenseViewModelFactory factory = new CineSenseViewModelFactory(getApplication());
-        catalogViewModel = new ViewModelProvider(this, factory).get(CatalogViewModel.class);
-        authViewModel = new ViewModelProvider(this, factory).get(AuthViewModel.class);
+        catalogViewModel = new ViewModelProvider(
+                this,
+                new CineSenseViewModelFactory(getApplication())
+        ).get(CatalogViewModel.class);
 
-        recyclerView = findViewById(R.id.recyclerViewShows);
-        textViewSession = findViewById(R.id.textViewSession);
-        textViewEmpty = findViewById(R.id.textViewEmptyCatalog);
-        textViewOfflineBanner = findViewById(R.id.textViewOfflineBanner);
-        editTextSearch = findViewById(R.id.editTextSearch);
-        progressBar = findViewById(R.id.progressBarCatalog);
-        buttonAuthAction = findViewById(R.id.buttonAuthAction);
+        bottomNavigation = findViewById(R.id.bottomNavigation);
 
-        adapter = new ShowAdapter(show -> {
-            Intent intent = new Intent(MainActivity.this, ShowDetailsActivity.class);
-            intent.putExtra(ShowDetailsActivity.EXTRA_SHOW_ID, show.getId());
-            startActivity(intent);
-        });
-        recyclerView.setAdapter(adapter);
-        applyLayoutManager(0);
+        FragmentManager fm = getSupportFragmentManager();
+        if (savedInstanceState == null) {
+            CatalogFragment catalogFragment = new CatalogFragment();
+            WatchlistFragment watchlistFragment = new WatchlistFragment();
+            SentimentFragment sentimentFragment = new SentimentFragment();
+            ProfileFragment profileFragment = new ProfileFragment();
+            fm.beginTransaction()
+                    .setReorderingAllowed(true)
+                    .add(R.id.fragment_container, catalogFragment, TAG_CATALOG)
+                    .add(R.id.fragment_container, watchlistFragment, TAG_WATCHLIST)
+                    .add(R.id.fragment_container, sentimentFragment, TAG_SENTIMENT)
+                    .add(R.id.fragment_container, profileFragment, TAG_PROFILE)
+                    .hide(watchlistFragment)
+                    .hide(sentimentFragment)
+                    .hide(profileFragment)
+                    .commit();
+        } else {
+            activeTabId = savedInstanceState.getInt(KEY_ACTIVE_TAB, R.id.nav_catalog);
+        }
 
-        catalogViewModel.getCatalogItems().observe(this, items -> {
-            adapter.setItems(items);
-            boolean empty = items == null || items.isEmpty();
-            boolean loading = Boolean.TRUE.equals(catalogViewModel.getLoading().getValue());
-            textViewEmpty.setVisibility(empty && !loading ? View.VISIBLE : View.GONE);
-        });
+        fm.addOnBackStackChangedListener(this::syncChromeForBackStack);
 
-        catalogViewModel.getLoading().observe(this, loading ->
-                progressBar.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE)
-        );
-
-        catalogViewModel.getOfflineMode().observe(this, offline ->
-                textViewOfflineBanner.setVisibility(Boolean.TRUE.equals(offline) ? View.VISIBLE : View.GONE)
-        );
-
-        catalogViewModel.getLayoutMode().observe(this, this::applyLayoutManager);
-
-        authViewModel.getCurrentUser().observe(this, user -> renderSession());
-        authViewModel.getWatchlistCount().observe(this, count -> renderSession());
-
-        buttonAuthAction.setOnClickListener(v -> {
-            if (authViewModel.getCurrentUser().getValue() == null) {
-                startActivity(new Intent(this, LoginActivity.class));
-            } else {
-                authViewModel.logout();
-                catalogViewModel.refreshWatchlist();
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (fm.getBackStackEntryCount() > 0) {
+                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             }
+            switchTab(itemId);
+            return true;
         });
 
-        findViewById(R.id.buttonSearch).setOnClickListener(v ->
-                catalogViewModel.search(editTextSearch.getText().toString())
-        );
-
-        editTextSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                catalogViewModel.search(editTextSearch.getText().toString());
-                return true;
-            }
-            return false;
-        });
-
-        textViewOfflineBanner.setOnClickListener(v -> catalogViewModel.loadCatalog());
+        bottomNavigation.setSelectedItemId(activeTabId);
+        syncChromeForBackStack();
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        authViewModel.refreshSession();
-        catalogViewModel.refreshWatchlist();
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_ACTIVE_TAB, activeTabId);
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.catalog_menu, menu);
         return true;
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        boolean showLayoutMenu = activeTabId == R.id.nav_catalog
+                && getSupportFragmentManager().getBackStackEntryCount() == 0;
+        menu.findItem(R.id.action_layout_linear).setVisible(showLayoutMenu);
+        menu.findItem(R.id.action_layout_grid).setVisible(showLayoutMenu);
+        menu.findItem(R.id.action_layout_staggered).setVisible(showLayoutMenu);
+        return super.onPrepareOptionsMenu(menu);
     }
 
     @Override
@@ -136,39 +114,90 @@ public class MainActivity extends BaseActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void applyLayoutManager(Integer mode) {
-        int value = mode == null ? 0 : mode;
-        RecyclerView.LayoutManager manager;
-        if (value == 1) {
-            manager = new GridLayoutManager(this, 2);
-        } else if (value == 2) {
-            manager = new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
-        } else {
-            manager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
+    @Override
+    public void openShowDetails(int showId) {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment current = findTabFragment(fm, activeTabId);
+        if (current == null) {
+            return;
         }
-        recyclerView.setLayoutManager(manager);
-        while (recyclerView.getItemDecorationCount() > 0) {
-            recyclerView.removeItemDecorationAt(0);
+        fm.beginTransaction()
+                .setReorderingAllowed(true)
+                .hide(current)
+                .add(R.id.fragment_container, ShowDetailsFragment.newInstance(showId), TAG_DETAILS)
+                .addToBackStack(TAG_DETAILS)
+                .commit();
+    }
+
+    @Override
+    public void openProfileTab() {
+        bottomNavigation.setSelectedItemId(R.id.nav_profile);
+    }
+
+    private void switchTab(int tabId) {
+        activeTabId = tabId;
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment catalog = fm.findFragmentByTag(TAG_CATALOG);
+        Fragment watchlist = fm.findFragmentByTag(TAG_WATCHLIST);
+        Fragment sentiment = fm.findFragmentByTag(TAG_SENTIMENT);
+        Fragment profile = fm.findFragmentByTag(TAG_PROFILE);
+        Fragment target = findTabFragment(fm, tabId);
+        if (catalog == null || watchlist == null || sentiment == null || profile == null || target == null) {
+            return;
         }
-        if (value == 0) {
-            recyclerView.addItemDecoration(
-                    new DividerItemDecoration(this, DividerItemDecoration.VERTICAL)
-            );
+        fm.beginTransaction()
+                .setReorderingAllowed(true)
+                .hide(catalog)
+                .hide(watchlist)
+                .hide(sentiment)
+                .hide(profile)
+                .show(target)
+                .commit();
+        updateToolbarTitleForTab(tabId);
+        invalidateOptionsMenu();
+    }
+
+    private void syncChromeForBackStack() {
+        boolean hasDetails = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        bottomNavigation.setVisibility(hasDetails ? View.GONE : View.VISIBLE);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(hasDetails);
+        }
+        if (!hasDetails) {
+            updateToolbarTitleForTab(activeTabId);
+        }
+        invalidateOptionsMenu();
+        View container = findViewById(R.id.fragment_container);
+        if (container != null) {
+            container.requestApplyInsets();
         }
     }
 
-    private void renderSession() {
-        User user = authViewModel.getCurrentUser().getValue();
-        Integer count = authViewModel.getWatchlistCount().getValue();
-        int safeCount = count == null ? 0 : count;
-        if (user == null) {
-            textViewSession.setText(R.string.session_guest);
-            buttonAuthAction.setText(R.string.btn_login_short);
-        } else {
-            textViewSession.setText(
-                    getString(R.string.session_user, user.getLogin()) + " · Коллекция: " + safeCount
-            );
-            buttonAuthAction.setText(R.string.btn_logout);
+    private void updateToolbarTitleForTab(int tabId) {
+        if (getSupportActionBar() == null) {
+            return;
         }
+        if (tabId == R.id.nav_watchlist) {
+            getSupportActionBar().setTitle(R.string.nav_watchlist);
+        } else if (tabId == R.id.nav_sentiment) {
+            getSupportActionBar().setTitle(R.string.nav_sentiment);
+        } else if (tabId == R.id.nav_profile) {
+            getSupportActionBar().setTitle(R.string.nav_profile);
+        } else {
+            getSupportActionBar().setTitle(R.string.app_name);
+        }
+    }
+
+    private Fragment findTabFragment(FragmentManager fm, int tabId) {
+        if (tabId == R.id.nav_watchlist) {
+            return fm.findFragmentByTag(TAG_WATCHLIST);
+        }
+        if (tabId == R.id.nav_sentiment) {
+            return fm.findFragmentByTag(TAG_SENTIMENT);
+        }
+        if (tabId == R.id.nav_profile) {
+            return fm.findFragmentByTag(TAG_PROFILE);
+        }
+        return fm.findFragmentByTag(TAG_CATALOG);
     }
 }

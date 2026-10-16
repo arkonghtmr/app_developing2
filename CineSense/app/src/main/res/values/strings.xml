@@ -1,26 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CineSense</string>
-    <string name="title_auth">Авторизация</string>
+    <string name="nav_catalog">Каталог</string>
+    <string name="nav_watchlist">Коллекция</string>
+    <string name="nav_sentiment">AI-анализ</string>
+    <string name="nav_profile">Профиль</string>
     <string name="title_show_details">О сериале</string>
+
     <string name="auth_subtitle">Firebase Auth: войдите или создайте аккаунт для доступа к коллекции и рецензиям</string>
     <string name="hint_login">Логин или email</string>
     <string name="hint_password">Пароль (от 6 символов)</string>
     <string name="btn_login">Войти</string>
     <string name="btn_register">Зарегистрироваться</string>
+    <string name="btn_logout">Выйти из аккаунта</string>
+    <string name="btn_go_to_profile">Войти в профиле</string>
+
     <string name="session_guest">Режим: Гость</string>
     <string name="session_user">Пользователь: %1$s</string>
-    <string name="btn_login_short">Войти</string>
-    <string name="btn_logout">Выйти</string>
+    <string name="profile_guest_title">Гостевой режим</string>
+    <string name="profile_user_title">Профиль пользователя</string>
+    <string name="profile_stats_watchlist">В коллекции</string>
+    <string name="profile_stats_reviews">Рецензий</string>
+
     <string name="menu_layout_linear">Список</string>
     <string name="menu_layout_grid">Сетка (2 столбца)</string>
     <string name="menu_layout_staggered">Плитка (Staggered)</string>
+
+    <string name="hint_search_shows">Поиск сериала...</string>
+    <string name="btn_search">Найти</string>
+    <string name="btn_filter">Фильтр</string>
+    <string name="filter_title">Фильтры каталога</string>
+    <string name="filter_genre_label">Жанр</string>
+    <string name="filter_rating_label">Минимальный рейтинг</string>
+    <string name="filter_apply">Применить</string>
+    <string name="filter_reset">Сбросить</string>
+    <string name="offline_banner">Нет ответа от TVMaze — показана офлайн-заглушка. Нажмите для повтора</string>
     <string name="catalog_empty">Ничего не найдено</string>
+
+    <string name="watchlist_guest_notice">Личная коллекция хранится в Room и доступна только после входа в аккаунт.</string>
+    <string name="watchlist_empty">Коллекция пуста. Откройте сериал в каталоге и добавьте его!</string>
+    <string name="filter_all">Все</string>
     <string name="status_want_to_watch">Буду смотреть</string>
     <string name="status_watched">Просмотрено</string>
     <string name="btn_want_to_watch">Буду смотреть</string>
     <string name="btn_watched">Просмотрено</string>
     <string name="btn_remove_watchlist">Убрать из коллекции</string>
+
     <string name="label_description">Описание</string>
     <string name="label_my_reviews">Мои рецензии (Room + AI)</string>
     <string name="no_reviews_yet">Рецензий пока нет. Авторизуйтесь и оставьте первую!</string>
@@ -28,7 +53,13 @@
     <string name="btn_save_review">Сохранить рецензию</string>
     <string name="guest_watchlist_denied">Войдите в аккаунт для доступа к коллекции и рецензиям</string>
     <string name="empty_review_warning">Введите текст отзыва</string>
-    <string name="hint_search_shows">Поиск сериала (TVMaze)...</string>
-    <string name="btn_search">Найти</string>
-    <string name="offline_banner">Нет ответа от TVMaze — показана офлайн-заглушка. Нажмите для повтора</string>
+
+    <string name="sentiment_title">AI-анализ тональности отзыва</string>
+    <string name="sentiment_subtitle">Анализ англоязычных отзывов о сериалах (IMDB Sentiment)</string>
+    <string name="btn_analyze">Оценить тональность</string>
+    <string name="btn_sample_pos">Пример +</string>
+    <string name="btn_sample_neg">Пример −</string>
+    <string name="btn_sample_mix">Смешанный</string>
+    <string name="label_save_to_show">Сохранить отзыв к сериалу (только Пользователь):</string>
+    <string name="btn_save_analyzed">Сохранить в Room</string>
 </resources>

@@ -21,6 +21,8 @@ import ru.mirea.fedorov.cinesense.domain.models.Show;
 import ru.mirea.fedorov.cinesense.domain.models.WatchStatus;
 
 public class ShowAdapter extends RecyclerView.Adapter<ShowAdapter.ShowViewHolder> {
+    private static final int VIEW_TYPE_LIST = 0;
+    private static final int VIEW_TYPE_GRID = 1;
 
     public interface OnShowClickListener {
         void onShowClick(Show show);
@@ -28,9 +30,17 @@ public class ShowAdapter extends RecyclerView.Adapter<ShowAdapter.ShowViewHolder
 
     private final OnShowClickListener listener;
     private List<ShowItemState> items = new ArrayList<>();
+    private boolean gridMode;
 
     public ShowAdapter(OnShowClickListener listener) {
         this.listener = listener;
+    }
+
+    public void setGridMode(boolean gridMode) {
+        if (this.gridMode != gridMode) {
+            this.gridMode = gridMode;
+            notifyDataSetChanged();
+        }
     }
 
     public void setItems(List<ShowItemState> newItems) {
@@ -38,11 +48,17 @@ public class ShowAdapter extends RecyclerView.Adapter<ShowAdapter.ShowViewHolder
         notifyDataSetChanged();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        return gridMode ? VIEW_TYPE_GRID : VIEW_TYPE_LIST;
+    }
+
     @NonNull
     @Override
     public ShowViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        int layoutRes = viewType == VIEW_TYPE_GRID ? R.layout.item_show_grid : R.layout.item_show;
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_show, parent, false);
+                .inflate(layoutRes, parent, false);
         return new ShowViewHolder(view);
     }
 

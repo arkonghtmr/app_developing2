@@ -2,11 +2,17 @@ package ru.mirea.fedorov.cinesense.presentation;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
@@ -21,10 +27,12 @@ import ru.mirea.fedorov.cinesense.domain.models.Review;
 import ru.mirea.fedorov.cinesense.domain.models.Show;
 import ru.mirea.fedorov.cinesense.domain.models.WatchStatus;
 
-public class ShowDetailsActivity extends BaseActivity {
-    public static final String EXTRA_SHOW_ID = "extra_show_id";
+public class ShowDetailsFragment extends Fragment {
+    public static final String ARG_SHOW_ID = "show_id";
 
     private ShowDetailsViewModel viewModel;
+    private CatalogViewModel catalogViewModel;
+    private AuthViewModel authViewModel;
     private ImageView imageViewPoster;
     private TextView textViewTitle;
     private TextView textViewRating;
@@ -35,73 +43,99 @@ public class ShowDetailsActivity extends BaseActivity {
     private MaterialButton buttonRemove;
     private TextInputEditText editTextReview;
 
+    public static ShowDetailsFragment newInstance(int showId) {
+        Bundle args = new Bundle();
+        args.putInt(ARG_SHOW_ID, showId);
+        ShowDetailsFragment fragment = new ShowDetailsFragment();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_show_details);
-        setupChrome(true);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        return inflater.inflate(R.layout.fragment_show_details, container, false);
+    }
 
-        int showId = getIntent().getIntExtra(EXTRA_SHOW_ID, -1);
-        viewModel = new ViewModelProvider(
-                this,
-                new CineSenseViewModelFactory(getApplication())
-        ).get(ShowDetailsViewModel.class);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        imageViewPoster = findViewById(R.id.imageViewPosterDetail);
-        textViewTitle = findViewById(R.id.textViewTitleDetail);
-        textViewRating = findViewById(R.id.textViewRatingDetail);
-        textViewMeta = findViewById(R.id.textViewMetaDetail);
-        textViewGenres = findViewById(R.id.textViewGenresDetail);
-        textViewSummary = findViewById(R.id.textViewSummaryDetail);
-        textViewReviews = findViewById(R.id.textViewReviewsList);
-        buttonRemove = findViewById(R.id.buttonRemoveWatchlist);
-        editTextReview = findViewById(R.id.editTextUserReview);
+        CineSenseViewModelFactory factory =
+                new CineSenseViewModelFactory(requireActivity().getApplication());
+        viewModel = new ViewModelProvider(this, factory).get(ShowDetailsViewModel.class);
+        catalogViewModel = new ViewModelProvider(requireActivity(), factory).get(CatalogViewModel.class);
+        authViewModel = new ViewModelProvider(requireActivity(), factory).get(AuthViewModel.class);
 
-        viewModel.getShow().observe(this, this::bindShow);
-        viewModel.getWatchStatus().observe(this, status ->
+        imageViewPoster = view.findViewById(R.id.imageViewPosterDetail);
+        textViewTitle = view.findViewById(R.id.textViewTitleDetail);
+        textViewRating = view.findViewById(R.id.textViewRatingDetail);
+        textViewMeta = view.findViewById(R.id.textViewMetaDetail);
+        textViewGenres = view.findViewById(R.id.textViewGenresDetail);
+        textViewSummary = view.findViewById(R.id.textViewSummaryDetail);
+        textViewReviews = view.findViewById(R.id.textViewReviewsList);
+        buttonRemove = view.findViewById(R.id.buttonRemoveWatchlist);
+        editTextReview = view.findViewById(R.id.editTextUserReview);
+
+        viewModel.getShow().observe(getViewLifecycleOwner(), this::bindShow);
+        viewModel.getWatchStatus().observe(getViewLifecycleOwner(), status ->
                 buttonRemove.setVisibility(status == null ? View.GONE : View.VISIBLE)
         );
-        viewModel.getReviews().observe(this, this::renderReviews);
-        viewModel.getMessage().observe(this, msg -> {
+        viewModel.getReviews().observe(getViewLifecycleOwner(), this::renderReviews);
+        viewModel.getMessage().observe(getViewLifecycleOwner(), msg -> {
             if (msg == null) {
                 return;
             }
             viewModel.clearMessage();
             if ("login_required".equals(msg)) {
-                Toast.makeText(this, R.string.guest_watchlist_denied, Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.guest_watchlist_denied, Toast.LENGTH_SHORT).show();
             } else if ("empty_review".equals(msg)) {
-                Toast.makeText(this, R.string.empty_review_warning, Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.empty_review_warning, Toast.LENGTH_SHORT).show();
             } else if ("status_updated".equals(msg)) {
-                Toast.makeText(this, "Статус в коллекции обновлён", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Статус в коллекции обновлён", Toast.LENGTH_SHORT).show();
+                catalogViewModel.refreshWatchlist();
+                authViewModel.refreshSession();
             } else if ("removed".equals(msg)) {
-                Toast.makeText(this, "Удалено из коллекции", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Удалено из коллекции", Toast.LENGTH_SHORT).show();
+                catalogViewModel.refreshWatchlist();
+                authViewModel.refreshSession();
             } else if (msg.startsWith("review_saved:")) {
                 editTextReview.setText("");
-                Toast.makeText(this, "Рецензия сохранена (" + msg.substring(13) + ")", Toast.LENGTH_SHORT).show();
+                Toast.makeText(
+                        requireContext(),
+                        "Рецензия сохранена (" + msg.substring(13) + ")",
+                        Toast.LENGTH_SHORT
+                ).show();
+                authViewModel.refreshSession();
             }
         });
 
-        findViewById(R.id.buttonWantToWatch).setOnClickListener(v ->
+        view.findViewById(R.id.buttonWantToWatch).setOnClickListener(v ->
                 viewModel.setStatus(WatchStatus.WANT_TO_WATCH)
         );
-        findViewById(R.id.buttonWatched).setOnClickListener(v ->
+        view.findViewById(R.id.buttonWatched).setOnClickListener(v ->
                 viewModel.setStatus(WatchStatus.WATCHED)
         );
         buttonRemove.setOnClickListener(v -> viewModel.removeFromWatchlist());
-        findViewById(R.id.buttonSaveReview).setOnClickListener(v ->
+        view.findViewById(R.id.buttonSaveReview).setOnClickListener(v ->
                 viewModel.addReview(editTextReview.getText() == null ? "" : editTextReview.getText().toString())
         );
 
+        int showId = requireArguments().getInt(ARG_SHOW_ID, -1);
         viewModel.load(showId);
     }
 
     private void bindShow(Show show) {
         if (show == null) {
-            finish();
             return;
         }
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(show.getTitle());
+        AppCompatActivity activity = (AppCompatActivity) requireActivity();
+        if (activity.getSupportActionBar() != null) {
+            activity.getSupportActionBar().setTitle(show.getTitle());
         }
         if (show.getImageUrl() != null && !show.getImageUrl().isEmpty()) {
             Picasso.get()

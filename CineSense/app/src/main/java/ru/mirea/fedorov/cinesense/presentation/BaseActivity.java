@@ -32,12 +32,24 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
 
         View appBar = findViewById(R.id.appBarLayout);
-        View content = findViewById(R.id.contentContainer);
+        View content = findViewById(R.id.fragment_container);
+        View bottomNav = findViewById(R.id.bottomNavigation);
 
         if (appBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(appBar, (view, insets) -> {
                 Insets status = insets.getInsets(WindowInsetsCompat.Type.statusBars());
                 view.setPadding(0, status.top, 0, 0);
+                return insets;
+            });
+        }
+
+        if (bottomNav != null) {
+            final int navLeft = bottomNav.getPaddingLeft();
+            final int navTop = bottomNav.getPaddingTop();
+            final int navRight = bottomNav.getPaddingRight();
+            ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (view, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+                view.setPadding(navLeft, navTop, navRight, bars.bottom);
                 return insets;
             });
         }
@@ -50,7 +62,8 @@ public abstract class BaseActivity extends AppCompatActivity {
             ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
                 Insets navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
                 Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-                int extraBottom = Math.max(navBars.bottom, ime.bottom);
+                boolean bottomNavVisible = bottomNav != null && bottomNav.getVisibility() == View.VISIBLE;
+                int extraBottom = bottomNavVisible ? ime.bottom : Math.max(navBars.bottom, ime.bottom);
                 view.setPadding(left, top, right, bottom + extraBottom);
                 return insets;
             });
